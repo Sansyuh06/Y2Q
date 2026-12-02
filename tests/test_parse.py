@@ -99,3 +99,10 @@ def test_parse_whitespace_only_output():
     assert parsed.group is None
     assert parsed.tls_version is None
     assert parsed.cipher is None
+
+
+def test_parse_empty_output():
+    parsed = parse_openssl_output("")
+    assert parsed.group is None
+    assert parsed.tls_version is None
+    assert parsed.cipher is None
