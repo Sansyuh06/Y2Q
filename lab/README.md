@@ -15,7 +15,7 @@ openssl req -x509 -newkey rsa:2048 -nodes \
 ```
 
 ## Running the Lab
-Requires Docker and Docker Compose with OpenSSL 3.5+ inside the container:
+Requires Docker and Docker Compose (with OpenSSL 3.5+ inside the container for ML-KEM hybrid support):
 
 ```bash
 docker compose -f lab/docker-compose.yml up -d
