@@ -100,6 +100,12 @@ def test_ipv6_loopback_target():
     assert target.port == 8443
 
 
+def test_custom_non_443_port():
+    target = validate_target("tls.example.org:9443")
+    assert target.host == "tls.example.org"
+    assert target.port == 9443
+
+
 def test_batch_line_parsing():
     raw_lines = [
         "# this is a comment",
