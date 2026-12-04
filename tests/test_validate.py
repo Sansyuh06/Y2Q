@@ -94,6 +94,12 @@ def test_invalid_hostnames():
         validate_target("2001:db8::1")
 
 
+def test_ipv6_loopback_target():
+    target = validate_target("[::1]:8443")
+    assert target.host == "::1"
+    assert target.port == 8443
+
+
 def test_batch_line_parsing():
     raw_lines = [
         "# this is a comment",
