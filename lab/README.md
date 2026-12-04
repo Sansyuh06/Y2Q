@@ -23,6 +23,7 @@ docker compose -f lab/docker-compose.yml up -d
 
 Classical endpoint listens on port 8443 (`X25519:prime256v1`).
 Hybrid endpoint listens on port 9443 (`X25519MLKEM768:X25519:prime256v1`).
+Both endpoints use self-signed certificates generated in `lab/certs/`.
 
 
 ## Verification Commands
