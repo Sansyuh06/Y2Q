@@ -110,6 +110,21 @@ def test_classify_rejected_hybrid_without_control_is_inconclusive():
     assert res_no_control.evidence is None
 
 
+def test_classify_negotiated_unknown_group():
+    parsed = ParsedOutput(
+        group="X25519CustomExperimental",
+        tls_version="TLSv1.3",
+        cipher="TLS_AES_256_GCM_SHA384",
+        alert_number=None,
+        alert_description=None,
+        error_message=None,
+        raw_errors=[],
+    )
+    res = classify_test_result(parsed, test_name="default")
+    assert res.outcome == TestOutcome.NEGOTIATED
+    assert res.group == "X25519CustomExperimental"
+
+
 def test_classify_explicit_key_share_rejection():
     # "no suitable key share" is explicit strong evidence
     parsed = ParsedOutput(
