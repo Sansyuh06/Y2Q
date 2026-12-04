@@ -187,3 +187,10 @@ def test_cli_single_invalid_target_rejection():
     assert data["target"] == "-servername"
     assert data["verdict"] == "INCONCLUSIVE"
     assert data["default"]["error_category"] == "invalid_input"
+
+
+def test_make_invalid_target_record_shape():
+    rec = make_invalid_target_record("bad..host", "empty label")
+    assert rec["target"] == "bad..host"
+    assert rec["verdict"] == "INCONCLUSIVE"
+    assert rec["default"]["error_category"] == "invalid_input"
