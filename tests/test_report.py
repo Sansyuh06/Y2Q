@@ -84,3 +84,12 @@ def test_format_terminal_summary_structure(tmp_path):
     assert "Y2Q UNIFIED EVIDENCE REPORT" in summary
     assert "[1] TLS Scanner Live Measurements" in summary
     assert "[3] Limitations" in summary
+
+
+def test_report_preserves_empty_scanner_results(tmp_path):
+    scan_file = tmp_path / "empty_scan.json"
+    scan_file.write_text("[]", encoding="utf-8")
+    hndl_file = tmp_path / "empty_hndl.json"
+    hndl_file.write_text("{}", encoding="utf-8")
+    report = build_unified_report(scan_file, hndl_file)
+    assert report["scanner_results"] == []
