@@ -1,3 +1,4 @@
+import io
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -6,6 +7,7 @@ import pytest
 from y2q.probe import (
     build_s_client_args,
     check_native_mlkem_support,
+    execute_probe,
     get_openssl_version,
 )
 from y2q.validate import validate_target
@@ -77,3 +79,44 @@ def test_check_native_mlkem_support_detection():
 
     with patch("y2q.probe.subprocess.run", side_effect=RuntimeError("timeout")):
         assert check_native_mlkem_support("openssl") is False
+
+
+class _FakePopen:
+    def __init__(self, stdout_text: str, stderr_text: str, returncode: int = 0):
+        self.stdout = io.StringIO(stdout_text)
+        self.stderr = io.StringIO(stderr_text)
+        self.returncode = returncode
+
+    def poll(self):
+        return self.returncode
+
+    def wait(self, timeout=None):
+        return self.returncode
+
+    def kill(self):
+        pass
+
+
+def test_execute_probe_normal_completion():
+    target = validate_target("example.com")
+    fake_proc = _FakePopen(
+        stdout_text="CONNECTED(00000003)\nProtocol  : TLSv1.3\n",
+        stderr_text="",
+        returncode=0,
+    )
+    with patch("y2q.probe.subprocess.Popen", return_value=fake_proc):
+        res = execute_probe("openssl", target, "default", connect_timeout=1.0, total_timeout=2.0)
+
+    assert res.is_timeout is False
+    assert res.exit_code == 0
+    assert "Protocol  : TLSv1.3" in res.stdout
+
+
+def test_execute_probe_spawn_error_returns_failure_result():
+    target = validate_target("example.com")
+    with patch("y2q.probe.subprocess.Popen", side_effect=FileNotFoundError("no binary")):
+        res = execute_probe("openssl", target, "default")
+
+    assert res.is_timeout is False
+    assert res.exit_code == 1
+    assert "no binary" in res.stderr
