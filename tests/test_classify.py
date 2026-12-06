@@ -265,3 +265,32 @@ def test_classify_invalid_input_and_none_parsed():
     assert res_none.outcome == TestOutcome.INCONCLUSIVE
     assert res_none.error_category == "parse_failure"
     assert res_none.reason == "empty or unreadable output"
+
+
+def test_classify_windows_errno_10061_and_no_group_fallback():
+    parsed_refused = ParsedOutput(
+        group=None,
+        tls_version=None,
+        cipher=None,
+        alert_number=None,
+        alert_description=None,
+        error_message=None,
+        raw_errors=["BIO_connect:errno=10061"],
+    )
+    res_refused = classify_test_result(parsed_refused, test_name="default")
+    assert res_refused.outcome == TestOutcome.INCONCLUSIVE
+    assert res_refused.error_category == "refused"
+
+    parsed_empty = ParsedOutput(
+        group=None,
+        tls_version=None,
+        cipher=None,
+        alert_number=None,
+        alert_description=None,
+        error_message=None,
+        raw_errors=[],
+    )
+    res_empty = classify_test_result(parsed_empty, test_name="default")
+    assert res_empty.outcome == TestOutcome.INCONCLUSIVE
+    assert res_empty.error_category == "parse_failure"
+    assert res_empty.reason == "no negotiated group found in output"
