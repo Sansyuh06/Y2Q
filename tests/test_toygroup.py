@@ -90,3 +90,17 @@ def test_generate_keypair_random_and_explicit():
     kp_fixed = generate_keypair(private_scalar=9)
     assert kp_fixed.private_scalar == 9
     assert kp_fixed.public_element == (9 * GENERATOR) % GROUP_ORDER
+
+
+def test_derive_symmetric_key_deterministic_and_salt_sensitive():
+    salt_a = b"\xaa" * 16
+    salt_b = b"\xbb" * 16
+    key_1 = derive_symmetric_key(14, salt_a)
+    key_2 = derive_symmetric_key(14, salt_a)
+    key_diff_salt = derive_symmetric_key(14, salt_b)
+    key_diff_elem = derive_symmetric_key(15, salt_a)
+
+    assert len(key_1) == 32
+    assert key_1 == key_2
+    assert key_1 != key_diff_salt
+    assert key_1 != key_diff_elem
