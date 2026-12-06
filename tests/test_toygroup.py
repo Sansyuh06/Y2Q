@@ -77,3 +77,16 @@ def test_scalar_mult_edge_cases():
     assert scalar_mult(1) == GENERATOR
     assert scalar_mult(GROUP_ORDER) == 0
     assert scalar_mult(GROUP_ORDER + 1) == GENERATOR
+
+
+def test_generate_keypair_random_and_explicit():
+    import math
+
+    kp_rand = generate_keypair()
+    assert 1 <= kp_rand.private_scalar < GROUP_ORDER
+    assert math.gcd(kp_rand.private_scalar, GROUP_ORDER) == 1
+    assert kp_rand.public_element == scalar_mult(kp_rand.private_scalar, GENERATOR)
+
+    kp_fixed = generate_keypair(private_scalar=9)
+    assert kp_fixed.private_scalar == 9
+    assert kp_fixed.public_element == (9 * GENERATOR) % GROUP_ORDER
