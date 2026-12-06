@@ -1,6 +1,12 @@
+from types import SimpleNamespace
+from unittest.mock import patch
+
 import pytest
 
-from y2q.probe import build_s_client_args
+from y2q.probe import (
+    build_s_client_args,
+    get_openssl_version,
+)
 from y2q.validate import validate_target
 
 
@@ -43,3 +49,19 @@ def test_build_s_client_args_unknown_test_type_raises():
     target = validate_target("example.com")
     with pytest.raises(ValueError, match="Unknown test_type"):
         build_s_client_args("openssl", target, "invalid_mode")
+
+
+def test_get_openssl_version_parses_standard_output():
+    fake_proc = SimpleNamespace(stdout="OpenSSL 3.5.7 12 Aug 2025\n")
+    with patch("y2q.probe.subprocess.run", return_value=fake_proc):
+        assert get_openssl_version("openssl") == "OpenSSL 3.5.7"
+
+
+def test_get_openssl_version_handles_empty_and_exception():
+    fake_empty = SimpleNamespace(stdout="   \n")
+    with patch("y2q.probe.subprocess.run", return_value=fake_empty):
+        assert get_openssl_version("openssl") == "OpenSSL (unknown version)"
+
+    with patch("y2q.probe.subprocess.run", side_effect=OSError("spawn failed")):
+        res = get_openssl_version("openssl")
+        assert res.startswith("OpenSSL error:")
