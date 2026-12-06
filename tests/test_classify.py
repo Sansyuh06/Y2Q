@@ -228,3 +228,24 @@ def test_classify_unrecognized_alert():
     assert result.outcome == TestOutcome.INCONCLUSIVE
     assert result.error_category == "tls_alert"
     assert "alert 115" in (result.reason or "")
+
+
+def test_result_to_dict_serializes_enum_and_fields():
+    res = TestResult(
+        group="X25519MLKEM768",
+        tls_version="TLSv1.3",
+        cipher="TLS_AES_256_GCM_SHA384",
+        outcome=TestOutcome.NEGOTIATED,
+        error_category=None,
+        reason=None,
+        evidence=None,
+    )
+    assert res.to_dict() == {
+        "group": "X25519MLKEM768",
+        "tls_version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "outcome": "NEGOTIATED",
+        "error_category": None,
+        "reason": None,
+        "evidence": None,
+    }
