@@ -5,6 +5,7 @@ import pytest
 
 from y2q.probe import (
     build_s_client_args,
+    check_native_mlkem_support,
     get_openssl_version,
 )
 from y2q.validate import validate_target
@@ -65,3 +66,14 @@ def test_get_openssl_version_handles_empty_and_exception():
     with patch("y2q.probe.subprocess.run", side_effect=OSError("spawn failed")):
         res = get_openssl_version("openssl")
         assert res.startswith("OpenSSL error:")
+
+
+def test_check_native_mlkem_support_detection():
+    with patch("y2q.probe.subprocess.run", return_value=SimpleNamespace(stdout="  X25519MLKEM768\n")):
+        assert check_native_mlkem_support("openssl") is True
+
+    with patch("y2q.probe.subprocess.run", return_value=SimpleNamespace(stdout="  X25519\n  P-256\n")):
+        assert check_native_mlkem_support("openssl") is False
+
+    with patch("y2q.probe.subprocess.run", side_effect=RuntimeError("timeout")):
+        assert check_native_mlkem_support("openssl") is False
