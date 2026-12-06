@@ -249,3 +249,19 @@ def test_result_to_dict_serializes_enum_and_fields():
         "reason": None,
         "evidence": None,
     }
+
+
+def test_classify_invalid_input_and_none_parsed():
+    res_invalid = classify_test_result(
+        parsed=None,
+        test_name="default",
+        invalid_input_reason="Target host cannot begin with '-'",
+    )
+    assert res_invalid.outcome == TestOutcome.INCONCLUSIVE
+    assert res_invalid.error_category == "invalid_input"
+    assert res_invalid.reason == "Target host cannot begin with '-'"
+
+    res_none = classify_test_result(parsed=None, test_name="default")
+    assert res_none.outcome == TestOutcome.INCONCLUSIVE
+    assert res_none.error_category == "parse_failure"
+    assert res_none.reason == "empty or unreadable output"
