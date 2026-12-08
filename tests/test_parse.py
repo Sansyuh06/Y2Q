@@ -106,3 +106,9 @@ def test_parse_empty_output():
     assert parsed.group is None
     assert parsed.tls_version is None
     assert parsed.cipher is None
+
+
+def test_parse_none_stderr_defaults_cleanly():
+    parsed = parse_openssl_output("Protocol  : TLSv1.3\n", stderr="")
+    assert parsed.tls_version == "TLSv1.3"
+    assert parsed.error_message is None
