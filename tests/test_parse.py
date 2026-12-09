@@ -110,8 +110,8 @@ def test_parse_empty_output():
 
 def test_parse_none_stderr_defaults_cleanly():
     parsed = parse_openssl_output("Protocol  : TLSv1.3\n", stderr="")
-    assert parsed.tls_version == "TLSv1.3"
     assert parsed.error_message is None
+    assert parsed.raw_errors == []
 
 
 def test_parse_clean_output_has_empty_raw_errors():

@@ -190,7 +190,7 @@ def test_cli_single_invalid_target_rejection():
 
 
 def test_make_invalid_target_record_shape():
-    rec = make_invalid_target_record("bad..host", "empty label")
+    rec = make_invalid_target_record("bad..host", "empty label", "OpenSSL 3.5.7")
     assert rec["target"] == "bad..host"
     assert rec["verdict"] == "INCONCLUSIVE"
     assert rec["default"]["error_category"] == "invalid_input"
