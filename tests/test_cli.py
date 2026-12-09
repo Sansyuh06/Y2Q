@@ -194,3 +194,12 @@ def test_make_invalid_target_record_shape():
     assert rec["target"] == "bad..host"
     assert rec["verdict"] == "INCONCLUSIVE"
     assert rec["default"]["error_category"] == "invalid_input"
+
+
+def test_sort_records_by_target():
+    recs = [
+        {"target": "z.example.com", "port": 443},
+        {"target": "a.example.com", "port": 443},
+    ]
+    sorted_recs = sort_records(recs)
+    assert [r["target"] for r in sorted_recs] == ["a.example.com", "z.example.com"]
