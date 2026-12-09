@@ -93,3 +93,14 @@ def test_report_preserves_empty_scanner_results(tmp_path):
     hndl_file.write_text("{}", encoding="utf-8")
     report = build_unified_report(scan_file, hndl_file)
     assert report["scanner_results"] == []
+
+
+def test_format_terminal_summary_includes_hndl_section(tmp_path):
+    from y2q.report import format_terminal_summary
+    scan_file = tmp_path / "empty_scan.json"
+    scan_file.write_text("[]", encoding="utf-8")
+    hndl_file = tmp_path / "empty_hndl.json"
+    hndl_file.write_text("{}", encoding="utf-8")
+    report = build_unified_report(scan_file, hndl_file)
+    summary = format_terminal_summary(report)
+    assert "[2]" in summary
