@@ -106,6 +106,12 @@ def test_custom_non_443_port():
     assert target.port == 9443
 
 
+def test_ipv4_target_with_port():
+    target = validate_target("192.0.2.10:8443")
+    assert target.host == "192.0.2.10"
+    assert target.port == 8443
+
+
 def test_batch_line_parsing():
     raw_lines = [
         "# this is a comment",
