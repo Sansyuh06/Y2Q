@@ -112,6 +112,12 @@ def test_ipv4_target_with_port():
     assert target.port == 8443
 
 
+def test_whitespace_trimming_around_target():
+    target = validate_target("  example.com:443  ")
+    assert target.host == "example.com"
+    assert target.port == 443
+
+
 def test_batch_line_parsing():
     raw_lines = [
         "# this is a comment",
