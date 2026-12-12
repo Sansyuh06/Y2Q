@@ -113,3 +113,16 @@ def test_peak_structure_and_satisfaction_relation():
     assert fraction_satisfying >= 0.99, (
         f"Expected >= 99% of peaks to satisfy b - k*a = 0 (mod 32), got {fraction_satisfying:.4f}"
     )
+
+
+def test_shor_dlog_circuit_registers_and_measurements():
+    spec = CircuitSpec(generator=5, public_element=15, group_order=32)
+    qc = build_shor_dlog_circuit(spec)
+
+    assert qc.num_qubits == 15
+    assert qc.num_clbits == 10
+    assert [reg.name for reg in qc.qregs] == ["qa", "qb", "qw"]
+    assert [reg.name for reg in qc.cregs] == ["ca", "cb"]
+    ops = qc.count_ops()
+    assert ops.get("h") == 10
+    assert ops.get("measure") == 10
