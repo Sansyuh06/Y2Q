@@ -54,3 +54,20 @@ def test_parse_bitstring_pair_formats_and_errors():
 
     with pytest.raises(ValueError, match="Unexpected bitstring format"):
         parse_bitstring_pair("00101 00011 00001")
+
+
+def test_recover_candidate_empty_and_non_coprime_counts():
+    empty_res = recover_candidate_scalar({})
+    assert empty_res.status == "NOT_RECOVERED"
+    assert empty_res.candidate_k is None
+    assert empty_res.total_shots == 0
+
+    # All even values of 'a' have gcd(a, 32) > 1
+    non_coprime_counts = {
+        f"{(7 * a) % 32:05b} {a:05b}": 100
+        for a in range(0, 32, 2)
+    }
+    res = recover_candidate_scalar(non_coprime_counts)
+    assert res.status == "NOT_RECOVERED"
+    assert res.candidate_k is None
+    assert "No coprime peaks" in (res.reason or "")
