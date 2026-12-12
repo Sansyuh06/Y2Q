@@ -71,3 +71,21 @@ def test_recover_candidate_empty_and_non_coprime_counts():
     assert res.status == "NOT_RECOVERED"
     assert res.candidate_k is None
     assert "No coprime peaks" in (res.reason or "")
+
+
+def test_recover_candidate_ignores_malformed_bitstrings_and_respects_threshold():
+    true_k = 11
+    counts = {
+        "bad": 500,  # malformed bitstring skipped gracefully
+        f"{(true_k * 3) % 32:05b}{3:05b}": 300,
+        f"{(true_k * 5) % 32:05b}{5:05b}": 200,
+    }
+    # 500 / 1000 = 0.50 >= 0.40 -> recovered
+    res_ok = recover_candidate_scalar(counts, threshold_fraction=0.40)
+    assert res_ok.status == "RECOVERED"
+    assert res_ok.candidate_k == true_k
+
+    # 500 / 1000 = 0.50 < 0.60 -> not recovered
+    res_low = recover_candidate_scalar(counts, threshold_fraction=0.60)
+    assert res_low.status == "NOT_RECOVERED"
+    assert res_low.candidate_k is None
