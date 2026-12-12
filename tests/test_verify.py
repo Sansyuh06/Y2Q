@@ -60,3 +60,49 @@ def test_verify_public_relation_rejects_none_and_non_int():
     target_q = scalar_mult(5, GENERATOR)
     assert verify_public_relation(None, target_q) is False
     assert verify_public_relation("5", target_q) is False  # type: ignore[arg-type]
+
+
+def test_verify_and_decrypt_handles_auth_failure_and_sha_mismatch():
+    import hashlib
+    from y2q.hndl.toygroup import derive_shared_element, derive_symmetric_key, encrypt_payload
+
+    k_a, k_b = 7, 13
+    target_q = scalar_mult(k_a, GENERATOR)
+    peer_q = scalar_mult(k_b, GENERATOR)
+    salt = b"\x11" * 16
+    shared = derive_shared_element(k_a, peer_q)
+    key = derive_symmetric_key(shared, salt)
+    plaintext = b"verified-plaintext"
+    nonce, ct = encrypt_payload(key, plaintext)
+    good_sha = hashlib.sha256(plaintext).hexdigest()
+
+    # Tamper ciphertext while keeping valid candidate_k
+    bad_ct = bytearray(ct)
+    bad_ct[0] ^= 0xFF
+    res_auth_fail = verify_and_decrypt(
+        candidate_k=k_a,
+        target_public_element=target_q,
+        peer_public_element=peer_q,
+        salt=salt,
+        nonce=nonce,
+        ciphertext=bytes(bad_ct),
+        expected_plaintext_sha256=good_sha,
+    )
+    assert res_auth_fail.public_relation_status == "VERIFIED"
+    assert res_auth_fail.decrypted is False
+    assert "AES-GCM authentication failure" in (res_auth_fail.error_message or "")
+
+    # Valid decryption with mismatched expected SHA-256
+    res_sha_fail = verify_and_decrypt(
+        candidate_k=k_a,
+        target_public_element=target_q,
+        peer_public_element=peer_q,
+        salt=salt,
+        nonce=nonce,
+        ciphertext=ct,
+        expected_plaintext_sha256="0" * 64,
+    )
+    assert res_sha_fail.public_relation_status == "VERIFIED"
+    assert res_sha_fail.decrypted is True
+    assert res_sha_fail.sha256_match is False
+    assert res_sha_fail.error_message == "Plaintext SHA-256 mismatch"
