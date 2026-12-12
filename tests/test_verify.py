@@ -54,3 +54,9 @@ def test_verify_and_decrypt_stops_when_public_relation_fails():
     assert res.public_relation_status == "REJECTED_BY_PUBLIC_RELATION"
     assert res.decrypted is False
     assert res.sha256_match is False
+
+
+def test_verify_public_relation_rejects_none_and_non_int():
+    target_q = scalar_mult(5, GENERATOR)
+    assert verify_public_relation(None, target_q) is False
+    assert verify_public_relation("5", target_q) is False  # type: ignore[arg-type]
