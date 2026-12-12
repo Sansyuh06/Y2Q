@@ -46,3 +46,13 @@ def test_attack_succeeds_when_truth_file_unreadable(tmp_path):
         truth_file.chmod(stat.S_IWRITE | stat.S_IREAD)
     except Exception:
         pass
+
+
+def test_attack_errors_on_missing_challenge_and_unknown_backend(tmp_path):
+    missing_path = tmp_path / "does_not_exist.json"
+    with pytest.raises(FileNotFoundError, match="Challenge file not found"):
+        run_hndl_attack(missing_path)
+
+    challenge_file, _ = generate_case(tmp_path / "case_bad_backend", private_scalar_a=3, private_scalar_b=9)
+    with pytest.raises(ValueError, match="Unknown backend"):
+        run_hndl_attack(challenge_file, backend="unknown_backend")
