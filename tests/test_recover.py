@@ -1,5 +1,5 @@
 import pytest
-from y2q.hndl.recover import recover_candidate_scalar
+from y2q.hndl.recover import parse_bitstring_pair, recover_candidate_scalar
 
 
 def test_recover_candidate_from_known_peak_structure():
@@ -41,3 +41,16 @@ def test_recover_candidate_returns_not_recovered_for_flat_distribution():
     assert res.status == "NOT_RECOVERED"
     assert res.candidate_k is None
     assert "below threshold" in (res.reason or "")
+
+
+def test_parse_bitstring_pair_formats_and_errors():
+    # Space-separated 'cb ca' -> returns (a, b)
+    assert parse_bitstring_pair("00101 00011") == (3, 5)
+    # Continuous 10-bit string: top 5 bits b, bottom 5 bits a
+    assert parse_bitstring_pair("0010100011") == (3, 5)
+
+    with pytest.raises(ValueError, match="too short"):
+        parse_bitstring_pair("0101")
+
+    with pytest.raises(ValueError, match="Unexpected bitstring format"):
+        parse_bitstring_pair("00101 00011 00001")
