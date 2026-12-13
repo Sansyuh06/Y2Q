@@ -104,3 +104,26 @@ def test_format_terminal_summary_includes_hndl_section(tmp_path):
     report = build_unified_report(scan_file, hndl_file)
     summary = format_terminal_summary(report)
     assert "[2]" in summary
+
+
+def test_load_scan_data_supports_jsonl_single_object_and_csv(tmp_path):
+    from y2q.report import load_scan_data
+
+    jsonl_file = tmp_path / "scan.jsonl"
+    jsonl_file.write_text(
+        '{"target": "a.com", "verdict": "HYBRID_NEGOTIATED"}\n'
+        '{"target": "b.com", "verdict": "CLASSICAL_ONLY"}\n',
+        encoding="utf-8",
+    )
+    assert [r["target"] for r in load_scan_data(jsonl_file)] == ["a.com", "b.com"]
+
+    single_file = tmp_path / "single.json"
+    single_file.write_text('{"target": "solo.com", "verdict": "INCONCLUSIVE"}', encoding="utf-8")
+    assert load_scan_data(single_file) == [{"target": "solo.com", "verdict": "INCONCLUSIVE"}]
+
+    csv_file = tmp_path / "scan.csv"
+    csv_file.write_text("target,port,verdict\ncsv.com,443,HYBRID_NEGOTIATED\n", encoding="utf-8")
+    rows = load_scan_data(csv_file)
+    assert len(rows) == 1
+    assert rows[0]["target"] == "csv.com"
+    assert rows[0]["verdict"] == "HYBRID_NEGOTIATED"
