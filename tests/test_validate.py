@@ -181,3 +181,11 @@ def test_malformed_bracketed_ipv6_and_max_targets_limit():
 
     with pytest.raises(ValueError, match="Maximum target limit"):
         parse_target_lines(["a.example.com", "b.example.com", "c.example.com"], max_targets=2)
+
+
+def test_validate_hostname_length_and_single_char_labels():
+    validate_hostname("a.b.c")
+    with pytest.raises(ValueError, match="1-253 characters"):
+        validate_hostname("a." * 127 + "com")
+    with pytest.raises(ValueError, match="invalid characters"):
+        validate_hostname("bad_host.example.com")
