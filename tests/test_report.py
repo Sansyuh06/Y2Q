@@ -127,3 +127,13 @@ def test_load_scan_data_supports_jsonl_single_object_and_csv(tmp_path):
     assert len(rows) == 1
     assert rows[0]["target"] == "csv.com"
     assert rows[0]["verdict"] == "HYBRID_NEGOTIATED"
+
+
+def test_load_report_inputs_missing_files_raise(tmp_path):
+    from y2q.report import load_hndl_data, load_scan_data
+
+    with pytest.raises(FileNotFoundError, match="Scan artifact file not found"):
+        load_scan_data(tmp_path / "missing_scan.json")
+
+    with pytest.raises(FileNotFoundError, match="HNDL artifact file not found"):
+        load_hndl_data(tmp_path / "missing_hndl.json")
