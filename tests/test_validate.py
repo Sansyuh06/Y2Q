@@ -167,3 +167,17 @@ def test_target_non_string_and_control_char_rejection():
 
     with pytest.raises(ValueError, match="whitespace or control characters"):
         validate_target("example.com\x00")
+
+
+def test_malformed_bracketed_ipv6_and_max_targets_limit():
+    with pytest.raises(ValueError, match="missing closing ']'"):
+        validate_target("[2001:db8::1")
+
+    with pytest.raises(ValueError, match="Malformed target after IPv6 literal"):
+        validate_target("[2001:db8::1]443")
+
+    with pytest.raises(ValueError, match="Invalid IPv6 literal"):
+        validate_target("[not-an-ipv6]")
+
+    with pytest.raises(ValueError, match="Maximum target limit"):
+        parse_target_lines(["a.example.com", "b.example.com", "c.example.com"], max_targets=2)
