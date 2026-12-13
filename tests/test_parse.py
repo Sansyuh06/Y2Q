@@ -117,3 +117,18 @@ def test_parse_none_stderr_defaults_cleanly():
 def test_parse_clean_output_has_empty_raw_errors():
     parsed = parse_openssl_output("Protocol  : TLSv1.3\nCipher    : TLS_AES_256_GCM_SHA384\n")
     assert parsed.raw_errors == []
+
+
+def test_parse_peer_temp_key_fallback_and_null_group_ignored():
+    stdout_temp = (
+        "New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\n"
+        "Peer Temp Key: X25519, 253 bits\n"
+        "Protocol  : TLSv1.3\n"
+    )
+    parsed_temp = parse_openssl_output(stdout_temp)
+    assert parsed_temp.group == "X25519"
+    assert parsed_temp.cipher == "TLS_AES_256_GCM_SHA384"
+
+    stdout_null = "Negotiated TLS1.3 group: <NULL>\nServer Temp Key: <NULL>\n"
+    parsed_null = parse_openssl_output(stdout_null)
+    assert parsed_null.group is None
