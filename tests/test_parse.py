@@ -148,3 +148,13 @@ def test_parse_none_cipher_and_new_tlsv13_protocol_fallback():
     assert parsed_new.cipher == "TLS_CHACHA20_POLY1305_SHA256"
     assert parsed_new.tls_version == "TLSv1.3"
     assert parsed_new.group == "X25519MLKEM768"
+
+
+def test_parse_windows_dns_and_iana_alert_number_fallback():
+    parsed_dns = parse_openssl_output("", stderr="BIO_lookup_ex:getaddrinfo failed\n")
+    assert parsed_dns.error_message == "dns resolution failed"
+
+    parsed_alert = parse_openssl_output("", stderr="SSL3 alert read:fatal:SSL alert number 70\n")
+    assert parsed_alert.alert_number == 70
+    assert parsed_alert.alert_description == "protocol_version"
+    assert parsed_alert.error_message == "tls alert: protocol_version"
