@@ -159,3 +159,11 @@ def test_validate_hostname_edge_cases():
         validate_hostname("bad..com")
     with pytest.raises(ValueError, match="exceeds 63 characters"):
         validate_hostname("a" * 64 + ".com")
+
+
+def test_target_non_string_and_control_char_rejection():
+    with pytest.raises(ValueError, match="Target must be a string"):
+        validate_target(12345)  # type: ignore[arg-type]
+
+    with pytest.raises(ValueError, match="whitespace or control characters"):
+        validate_target("example.com\x00")
