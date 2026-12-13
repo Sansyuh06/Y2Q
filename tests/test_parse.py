@@ -132,3 +132,19 @@ def test_parse_peer_temp_key_fallback_and_null_group_ignored():
     stdout_null = "Negotiated TLS1.3 group: <NULL>\nServer Temp Key: <NULL>\n"
     parsed_null = parse_openssl_output(stdout_null)
     assert parsed_null.group is None
+
+
+def test_parse_none_cipher_and_new_tlsv13_protocol_fallback():
+    stdout_none = "New, (NONE), Cipher is (NONE)\nProtocol  : TLSv1.3\n"
+    parsed_none = parse_openssl_output(stdout_none)
+    assert parsed_none.cipher is None
+    assert parsed_none.tls_version is None
+
+    stdout_new = (
+        "New, TLSv1.3, Cipher is TLS_CHACHA20_POLY1305_SHA256\n"
+        "Negotiated TLS1.3 group: X25519MLKEM768\n"
+    )
+    parsed_new = parse_openssl_output(stdout_new)
+    assert parsed_new.cipher == "TLS_CHACHA20_POLY1305_SHA256"
+    assert parsed_new.tls_version == "TLSv1.3"
+    assert parsed_new.group == "X25519MLKEM768"
