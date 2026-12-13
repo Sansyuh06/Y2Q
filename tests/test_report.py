@@ -137,3 +137,11 @@ def test_load_report_inputs_missing_files_raise(tmp_path):
 
     with pytest.raises(FileNotFoundError, match="HNDL artifact file not found"):
         load_hndl_data(tmp_path / "missing_hndl.json")
+
+
+def test_limitations_omit_simulator_notice_with_hardware_job_id():
+    from y2q.report import generate_limitations
+
+    lims = generate_limitations({"source": "ibm_hardware", "job_id": "job_xyz_123"})
+    assert len(lims) == 2
+    assert all("No quantum hardware run exists" not in item for item in lims)
