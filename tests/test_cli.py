@@ -234,3 +234,10 @@ def test_format_human_readable_outputs_status_lines():
     assert "rejected (explicit group rejection)" in text
     assert "inconclusive (timeout)" in text
     assert "verdict  HYBRID_NEGOTIATED" in text
+
+
+def test_main_returns_2_without_subcommand_or_target(capsys):
+    assert main([]) == 2
+    assert main(["scan"]) == 2
+    captured = capsys.readouterr()
+    assert "either a target host or --file must be specified" in captured.err
