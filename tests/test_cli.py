@@ -257,3 +257,16 @@ def test_cli_report_subcommand_outputs_json_and_handles_missing_file(tmp_path, c
 
     err_code = main(["report", "--scan", str(tmp_path / "missing.json"), "--hndl", str(hndl_file)])
     assert err_code == 2
+
+
+def test_cli_hndl_prepare_and_missing_challenge(tmp_path, capsys):
+    out_dir = tmp_path / "case_cli"
+    code = main(["hndl", "--prepare", "--out", str(out_dir), "--case-id", "cli_case_01"])
+    assert code == 0
+    assert (out_dir / "challenge.json").is_file()
+    assert (out_dir / "truth.json").is_file()
+    assert "Generated challenge:" in capsys.readouterr().out
+
+    err_code = main(["hndl"])
+    assert err_code == 2
+    assert "either --prepare or --challenge" in capsys.readouterr().err
