@@ -241,3 +241,19 @@ def test_main_returns_2_without_subcommand_or_target(capsys):
     assert main(["scan"]) == 2
     captured = capsys.readouterr()
     assert "either a target host or --file must be specified" in captured.err
+
+
+def test_cli_report_subcommand_outputs_json_and_handles_missing_file(tmp_path, capsys):
+    scan_file = tmp_path / "scan.json"
+    scan_file.write_text("[]", encoding="utf-8")
+    hndl_file = tmp_path / "hndl.json"
+    hndl_file.write_text('{"source": "simulator", "backend_name": "aer_simulator"}', encoding="utf-8")
+
+    code = main(["report", "--scan", str(scan_file), "--hndl", str(hndl_file), "--json"])
+    assert code == 0
+    out_data = json.loads(capsys.readouterr().out)
+    assert out_data["scanner_results"] == []
+    assert out_data["hndl_experiment"]["source"] == "simulator"
+
+    err_code = main(["report", "--scan", str(tmp_path / "missing.json"), "--hndl", str(hndl_file)])
+    assert err_code == 2
