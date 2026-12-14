@@ -270,3 +270,11 @@ def test_cli_hndl_prepare_and_missing_challenge(tmp_path, capsys):
     err_code = main(["hndl"])
     assert err_code == 2
     assert "either --prepare or --challenge" in capsys.readouterr().err
+
+
+def test_cli_scan_missing_file_and_unknown_args(tmp_path, capsys):
+    assert main(["scan", "example.com", "--bogus-flag"]) == 2
+    assert "unrecognized arguments" in capsys.readouterr().err
+
+    assert main(["scan", "--file", str(tmp_path / "nonexistent.txt")]) == 2
+    assert "target file not found" in capsys.readouterr().err
