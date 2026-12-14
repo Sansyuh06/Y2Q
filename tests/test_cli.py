@@ -203,3 +203,34 @@ def test_sort_records_by_target():
     ]
     sorted_recs = sort_records(recs)
     assert [r["target"] for r in sorted_recs] == ["a.example.com", "z.example.com"]
+
+
+def test_format_human_readable_outputs_status_lines():
+    record = {
+        "target": "hybrid.example.com",
+        "port": 443,
+        "scanner": {"openssl_version": "OpenSSL 3.5.7"},
+        "default": {
+            "group": "X25519MLKEM768",
+            "outcome": "NEGOTIATED",
+            "tls_version": "TLSv1.3",
+            "cipher": "TLS_AES_256_GCM_SHA384",
+        },
+        "forced_hybrid": {
+            "group": None,
+            "outcome": "REJECTED",
+            "reason": "explicit group rejection",
+        },
+        "forced_classical": {
+            "group": None,
+            "outcome": "INCONCLUSIVE",
+            "reason": "timeout",
+        },
+        "verdict": "HYBRID_NEGOTIATED",
+    }
+    text = format_human_readable(record)
+    assert "Y2Q  hybrid.example.com:443" in text
+    assert "hybrid negotiated" in text
+    assert "rejected (explicit group rejection)" in text
+    assert "inconclusive (timeout)" in text
+    assert "verdict  HYBRID_NEGOTIATED" in text
