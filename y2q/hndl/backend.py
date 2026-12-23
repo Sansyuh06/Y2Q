@@ -14,9 +14,11 @@ from __future__ import annotations
 
 import datetime
 import json
+import os
+from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 
 try:
     import qiskit
@@ -132,7 +134,11 @@ def execute_ibm_hardware(
         )
 
     try:
-        service = QiskitRuntimeService()
+        token = os.environ.get("QISKIT_IBM_TOKEN") or os.environ.get("IBM_QUANTUM_TOKEN")
+        if token:
+            service = QiskitRuntimeService(channel="ibm_quantum_platform", token=token)
+        else:
+            service = QiskitRuntimeService()
     except Exception as exc:
         raise RuntimeError(
             f"Failed to authenticate with IBM Quantum service: {exc}. "
@@ -146,7 +152,7 @@ def execute_ibm_hardware(
             ibm_backend = service.least_busy(operational=True, simulator=False)
             backend_name = ibm_backend.name
 
-        transpiled_qc = transpile(circuit, ibm_backend, optimization_level=2)
+        transpiled_qc = transpile(circuit, ibm_backend, optimization_level=3)
         depth = transpiled_qc.depth()
         qubits = transpiled_qc.num_qubits
         gate_ops = dict(transpiled_qc.count_ops())
@@ -157,17 +163,16 @@ def execute_ibm_hardware(
         job_id = job.job_id()
 
         result = job.result()
-        # Parse counts from PrimitiveResult / DataBin
         pub_result = result[0]
-        # In SamplerV2, counts can be extracted from bit arrays
-        counts = {}
-        for reg_name in ("cb", "ca"):
-            if hasattr(pub_result.data, reg_name):
-                # get counts
-                pass
-        # Fallback to direct get_counts() if available
-        if hasattr(pub_result.data, "meas"):
-            counts = pub_result.data.meas.get_counts()
+        counts: Dict[str, int] = {}
+        if hasattr(pub_result.data, "cb") and hasattr(pub_result.data, "ca"):
+            cb_bits = pub_result.data.cb.get_bitstrings()
+            ca_bits = pub_result.data.ca.get_bitstrings()
+            counts = dict(Counter(f"{b} {a}" for b, a in zip(cb_bits, ca_bits)))
+        elif hasattr(pub_result, "join_data"):
+            counts = dict(pub_result.join_data().get_counts())
+        elif hasattr(pub_result.data, "meas"):
+            counts = dict(pub_result.data.meas.get_counts())
 
         return ExecutionResult(
             source="ibm_hardware",
