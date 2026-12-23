@@ -1,0 +1,13 @@
+{
+  "case_id": "case_a2fe474b",
+  "group_order": 32,
+  "generator": 5,
+  "alice_public": 21,
+  "bob_public": 31,
+  "salt": "ddf5d85832eda0ffedf00dbb7efe6495",
+  "nonce": "595bb2f67a84ea0c762005c5",
+  "ciphertext": "408bca9c4d1ebf62bbc9113eaa01ea7904ef9ab68d466c1a317564ce05e9e0ae23907c88310730a339279bf72a6bce51262134cbbcf309ec",
+  "aad": "5932512d484e444c2d4141442d7631",
+  "expected_plaintext_sha256": "0218a29a549e18c6a3d72b4285cd6d44fba100902cf890cbe9c4a891391acb49",
+  "framing": "A Shor-style discrete-log circuit over a cyclic group of order 32, encoded as integers, not an elliptic-curve implementation."
+}

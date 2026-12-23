@@ -11,6 +11,15 @@ Module B implements a Shor-style discrete-log circuit over a cyclic group of
 order 32, encoded as integers, not an elliptic-curve implementation (arXiv:2507.10592).
 It evaluates synthetic key recovery in Z_32 without breaking real cryptography.
 
+### IBM Quantum Hardware Run
+Executed on real quantum hardware (`ibm_kingston`, 156 qubits) via `qiskit-ibm-runtime` (`0.48.0`) and `qiskit` (`2.5.1`):
+- **Job ID**: `dclj744f4m3s73chppjg`
+- **Backend**: `ibm_kingston` (`ibm_hardware`)
+- **Timestamp (UTC)**: `2026-12-23T02:35:50Z` (completed `2026-12-23T02:36:06Z`)
+- **Transpiled Circuit**: depth `345`, `293` two-qubit `cz` gates (`605` `sx`, `328` `rz`, `6` `x`, `10` `measure`), `4096` shots
+- **Outcome**: `RECOVERED` scalar `k = 17` (`642 / 4096` shots = `15.67%`, above `10.0%` threshold), public relation `17 * 5 mod 32 = 21` `VERIFIED`, AES-256-GCM payload `decrypted = true`, `sha256_match = true`
+- **Evidence Record**: [`artifacts/hndl/case_a2fe474b/run_f584a547.json`](artifacts/hndl/case_a2fe474b/run_f584a547.json)
+
 ## Install and Usage
 Scanner has zero runtime dependencies: `pip install .`
 Optional quantum and cryptographic extras: `pip install .[hndl]`
@@ -42,7 +51,7 @@ environment, so containerized endpoints could not be live-validated.
 ## Limitations
 - Toy discrete-log circuit operates on Z_32 integers and cannot decrypt real X25519.
 - Breaking classical key exchange does not reveal the ML-KEM lattice shared secret.
-- No hardware quantum execution exists; simulator execution only.
+- Hardware execution (`ibm_kingston`, job `dclj744f4m3s73chppjg`) demonstrates the 15-qubit Z_32 toy circuit only and does not reflect cryptanalytic scale against real TLS cryptography.
 - Survey dataset reflects a single vantage point, not global adoption.
 
 ## Exit Codes
